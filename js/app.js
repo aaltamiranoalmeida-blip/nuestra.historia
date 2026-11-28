@@ -1,8 +1,7 @@
 // ==========================================
 // CONFIGURACIÓN DE BASE DE DATOS EN LA NUBE (FIREBASE)
 // ==========================================
-const FIREBASE_URL = "PEGA_AQUI_TU_URL_DE_FIREBASE"; // Ej: https://nuestra-historia-xxx-default-rtdb.firebaseio.com
-
+const FIREBASE_URL = "https://nuestra-historia-44831-default-rtdb.firebaseio.com/";
 let estadoGlobal = {
     fechaInicio: "2022-11-12", // Cambia esto por su fecha real (AAAA-MM-DD)
     album: [
