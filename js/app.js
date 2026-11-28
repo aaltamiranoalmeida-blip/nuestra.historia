@@ -43,7 +43,7 @@ let paginasAlbum = [
     {
         imagen: "assets/fotos/foto1.png",
         fecha: "El comienzo",
-        titulo: "Nuestra Primera Foto",
+        titulo: "El inicio del Album sin final.",
         texto: "Aquí empieza nuestra historia. Toca '+ Subir Foto / Recuerdo' para agregar nuestras citas."
     }
 ];
