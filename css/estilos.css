@@ -1,297 +1,31 @@
-* { box-sizing: border-box; }
-
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #fdf6f6;
-    color: #333;
-    margin: 0;
-    padding: 0;
-}
-
-header {
-    background: linear-gradient(135deg, #d6687c, #a83c51);
-    color: white;
-    text-align: center;
-    padding: 2rem 1rem 1.5rem 1rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-}
-
-header h1 { margin: 0; font-size: 2.2rem; }
-header p { margin: 0.4rem 0 1rem 0; opacity: 0.95; }
-
-.contador-pareja {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.2);
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-size: 0.95rem;
-}
-
-.btn-config-fecha {
-    background: transparent;
-    padding: 2px 6px;
-    font-size: 0.9rem;
-}
-
-/* MENÚ PRINCIPAL */
-.contenedor-menu {
-    max-width: 1100px;
-    margin: 2.5rem auto;
-    padding: 0 1.2rem;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 1.5rem;
-}
-
-.tarjeta-menu {
-    background: white;
-    border-radius: 16px;
-    padding: 2rem 1.2rem;
-    text-align: center;
-    cursor: pointer;
-    box-shadow: 0 6px 20px rgba(181, 72, 93, 0.12);
-    border: 2px solid transparent;
-    transition: transform 0.25s, border-color 0.25s;
-}
-
-.tarjeta-menu:hover {
-    transform: translateY(-6px);
-    border-color: #d6687c;
-}
-
-.tarjeta-menu .icono { font-size: 3rem; margin-bottom: 0.8rem; }
-.tarjeta-menu h2 { color: #a83c51; margin: 0.4rem 0; font-size: 1.35rem; }
-
-/* VISTAS */
-.vista-oculta { display: none; }
-.vista-activa {
-    display: block;
-    max-width: 1100px;
-    margin: 1.5rem auto;
-    padding: 0 1.2rem 3rem 1.2rem;
-    animation: aparecer 0.3s ease;
-}
-
-@keyframes aparecer {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.barra-superior {
+/* BARRA DE GUARDADO GLOBAL */
+.barra-guardado-global {
+    margin-top: 12px;
     display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-    border-bottom: 2px solid #f5d5dc;
-    padding-bottom: 0.8rem;
 }
 
-.barra-superior h2 { margin: 0; color: #a83c51; font-size: 1.5rem; flex: 1; }
-
-button {
-    background-color: #b5485d;
+.btn-guardar-global {
+    background-color: #2e7d32;
     color: white;
-    border: none;
-    padding: 10px 16px;
-    border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.6);
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-weight: bold;
     cursor: pointer;
-    font-size: 0.95rem;
-    font-weight: 600;
-    transition: background 0.2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
 }
 
-button:hover { background-color: #8f3244; }
-.btn-volver { background-color: #555; }
-.btn-accion-principal { background-color: #2e7d32; }
-.btn-accion-principal:hover { background-color: #1b5e20; }
-
-/* PANEL SUBIDA DE FOTOS (TIPO AULA VIRTUAL) */
-.panel-subida-oculto { display: none; }
-.panel-subida-activa {
-    display: block;
-    background: white;
-    padding: 1.5rem;
-    border-radius: 12px;
-    margin-bottom: 1.5rem;
-    border: 2px dashed #d6687c;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+.btn-guardar-global:hover {
+    background-color: #1b5e20;
 }
 
-.grid-form-foto {
-    display: grid;
-    grid-template-columns: 1fr 1.5fr;
-    gap: 1.5rem;
-    margin-top: 1rem;
-}
-
-.campos-texto-foto {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.campos-texto-foto input, .campos-texto-foto textarea, select {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-family: inherit;
-}
-
-.preview-oculta { display: none; }
-.preview-activa {
-    display: block;
-    max-width: 100%;
-    max-height: 220px;
-    margin-top: 10px;
-    border-radius: 8px;
-    object-fit: cover;
-    border: 1px solid #ddd;
-}
-
-.botones-subida { display: flex; gap: 10px; margin-top: 8px; }
-
-/* LIBRO INTERACTIVO */
-.libro {
-    display: flex;
-    flex-direction: row;
-    background: #fffdf9;
-    border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
-    border: 1px solid #e0d6c8;
-    overflow: hidden;
-    min-height: 410px;
-}
-
-.pagina { flex: 1; padding: 2rem; position: relative; }
-
-.pagina-izquierda {
-    background: linear-gradient(to right, #fcfaf5 92%, #e8e0d5 100%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-right: 1px solid #d8cfc2;
-}
-
-.pagina-derecha {
-    background: linear-gradient(to left, #fcfaf5 95%, #f0e9df 100%);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.btn-eliminar-pagina {
-    position: absolute;
-    top: 12px;
-    right: 15px;
-    background: transparent;
-    color: #aaa;
-    padding: 4px 8px;
-}
-.btn-eliminar-pagina:hover { background: #fee; color: #d9534f; }
-
-.marco-polaroid {
-    background: white;
-    padding: 12px 12px 30px 12px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
-    transform: rotate(-2deg);
-    max-width: 310px;
-    width: 100%;
-}
-
-.marco-polaroid img { width: 100%; height: 260px; object-fit: cover; display: block; }
-.etiqueta-fecha { color: #b5485d; font-weight: bold; font-size: 0.85rem; text-transform: uppercase; }
-.pagina-derecha h3 { font-size: 1.6rem; margin: 0.5rem 0 1rem 0; }
-.pagina-derecha p { font-size: 1.05rem; line-height: 1.6; color: #555; font-style: italic; white-space: pre-wrap; }
-.numero-pagina { position: absolute; bottom: 12px; right: 20px; font-size: 0.8rem; color: #999; }
-
-.controles-libro { display: flex; justify-content: center; gap: 1rem; margin-top: 1.2rem; }
-
-/* NOTAS */
-.contenedor-notas { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; }
-.caja-escribir {
-    background: white; padding: 1.5rem; border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 10px; height: fit-content;
-}
-.caja-escribir input, .caja-escribir textarea {
-    width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-family: inherit;
-}
-.muro-notas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
-.nota-card {
-    background: #fff9c4; padding: 1.2rem; border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.08); position: relative; border-top: 4px solid #fbc02d;
-}
-.nota-badge { font-size: 0.75rem; font-weight: bold; color: #b5485d; display: block; margin-bottom: 4px; }
-.nota-card h4 { margin: 0 0 0.5rem 0; color: #5d4037; }
-.nota-card p { margin: 0; font-size: 0.95rem; white-space: pre-wrap; }
-.nota-fecha { display: block; margin-top: 10px; font-size: 0.75rem; color: #888; text-align: right; }
-.btn-borrar-nota { position: absolute; top: 6px; right: 6px; background: transparent; color: #999; padding: 2px 6px; }
-
-/* CALENDARIO ANUAL */
-.instruccion-cal { text-align: center; color: #666; margin-bottom: 1.2rem; }
-.grid-anual { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
-.mes-card { background: white; border-radius: 10px; padding: 1rem; box-shadow: 0 3px 10px rgba(0,0,0,0.07); }
-.mes-card h3 { text-align: center; color: #b5485d; margin: 0 0 0.8rem 0; }
-.dias-semana, .dias-mes { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 3px; }
-.dias-semana span { font-size: 0.75rem; font-weight: bold; color: #888; }
-.dia-celda { padding: 6px 0; font-size: 0.85rem; border-radius: 4px; cursor: pointer; background: #f9f9f9; }
-.dia-celda:hover { background: #fce4e8; }
-.dia-ocupado { background-color: #d6687c !important; color: white; font-weight: bold; }
-
-.resumen-citas {
-    background: white; padding: 1.5rem; border-radius: 12px; margin-top: 2rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-}
-.resumen-citas ul { list-style: none; padding: 0; }
-.resumen-citas li {
-    padding: 10px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between;
-}
-
-/* DASHBOARD TELEMÁTICO */
-.config-api {
-    background: white; padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem;
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
-}
-.config-api input { flex: 1; min-width: 200px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; }
-.grid-metricas {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;
-}
-.metrica-card {
-    background: white; padding: 1.2rem; border-radius: 10px;
-    border-left: 4px solid #b5485d; box-shadow: 0 3px 10px rgba(0,0,0,0.06);
-}
-.metrica-card span { font-size: 0.85rem; color: #777; }
-.metrica-card h3 { margin: 0.4rem 0 0 0; color: #222; font-size: 1.2rem; word-break: break-word; }
-.tabla-conexiones { background: white; padding: 1.2rem; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; }
-th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; font-size: 0.9rem; }
-th { background-color: #fdf2f4; color: #a83c51; }
-
-/* MODAL */
-.modal-oculto { display: none; }
-.modal-activo {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 100;
-}
-.modal-contenido { background: white; padding: 1.8rem; border-radius: 12px; width: 90%; max-width: 380px; text-align: center; }
-.modal-contenido input { width: 100%; padding: 10px; margin: 1rem 0; border: 1px solid #ccc; border-radius: 6px; }
-.modal-botones { display: flex; justify-content: center; gap: 8px; }
-.btn-peligro { background-color: #d9534f; }
-.btn-secundario { background-color: #777; }
-
-/* RESPONSIVE (CELULARES Y TABLETS) */
-@media (max-width: 768px) {
-    header h1 { font-size: 1.7rem; }
-    .grid-form-foto { grid-template-columns: 1fr; }
-    .libro { flex-direction: column; min-height: auto; }
-    .pagina { padding: 1.5rem; }
-    .pagina-izquierda { border-right: none; border-bottom: 1px solid #d8cfc2; }
-    .marco-polaroid img { height: 220px; }
-    .pagina-derecha { padding-bottom: 2.5rem; }
-    .contenedor-notas { grid-template-columns: 1fr; }
-    .controles-libro button { flex: 1; padding: 12px; }
+#estado-sincronizacion {
+    font-size: 0.85rem;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 5px 12px;
+    border-radius: 14px;
 }

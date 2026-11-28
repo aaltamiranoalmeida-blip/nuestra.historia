@@ -1,32 +1,121 @@
 // ==========================================
-// 0. CONTADOR DE DÍAS JUNTOS
+// CONFIGURACIÓN DE BASE DE DATOS EN LA NUBE (FIREBASE)
+// ==========================================
+const FIREBASE_URL = "PEGA_AQUI_TU_URL_DE_FIREBASE"; // Ej: https://nuestra-historia-xxx-default-rtdb.firebaseio.com
+
+let estadoGlobal = {
+    fechaInicio: "2022-11-12", // Cambia esto por su fecha real (AAAA-MM-DD)
+    album: [
+        {
+            imagen: "assets/fotos/foto1.png",
+            fecha: "El comienzo",
+            titulo: "Nuestra Primera Foto",
+            texto: "Aquí empieza nuestra historia. Toca '+ Subir Foto / Recuerdo' para agregar nuestras citas."
+        }
+    ],
+    notas: [],
+    eventos: {}
+};
+
+let paginaActual = 0;
+
+// ==========================================
+// 1. GUARDADO Y SINCRONIZACIÓN EN TIEMPO REAL
+// ==========================================
+async function guardarTodoEnNube(silencioso = false) {
+    const indicador = document.getElementById("estado-sincronizacion");
+    indicador.textContent = "⏳ Guardando cambios...";
+
+    // Guardar respaldo local siempre
+    localStorage.setItem("estadoParejaCompleto", JSON.stringify(estadoGlobal));
+
+    if (!FIREBASE_URL.startsWith("http")) {
+        indicador.textContent = "💾 Guardado local (Falta configurar URL Firebase)";
+        if (!silencioso) alert("Cambios guardados en este navegador. Configura FIREBASE_URL en js/app.js para compartirlos entre ambos celulares.");
+        return;
+    }
+
+    try {
+        const res = await fetch(`${FIREBASE_URL.replace(/\/$/, "")}/pareja.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(estadoGlobal)
+        });
+        if (res.ok) {
+            const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            indicador.textContent = `✅ Guardado y sincronizado (${hora})`;
+            if (!silencioso) alert("¡Todo guardado! Ambos ya pueden ver los cambios desde cualquier dispositivo.");
+        }
+    } catch (e) {
+        indicador.textContent = "⚠️ Guardado local (Sin conexión a nube)";
+    }
+}
+
+async function cargarTodoDesdeNube() {
+    const indicador = document.getElementById("estado-sincronizacion");
+    const local = JSON.parse(localStorage.getItem("estadoParejaCompleto"));
+    if (local) estadoGlobal = local;
+
+    if (FIREBASE_URL.startsWith("http")) {
+        try {
+            const res = await fetch(`${FIREBASE_URL.replace(/\/$/, "")}/pareja.json`);
+            if (res.ok) {
+                const datosNube = await res.json();
+                if (datosNube) {
+                    estadoGlobal = {
+                        fechaInicio: datosNube.fechaInicio || estadoGlobal.fechaInicio,
+                        album: datosNube.album && datosNube.album.length > 0 ? datosNube.album : estadoGlobal.album,
+                        notas: datosNube.notas || [],
+                        eventos: datosNube.eventos || {}
+                    };
+                    localStorage.setItem("estadoParejaCompleto", JSON.stringify(estadoGlobal));
+                    indicador.textContent = "🟢 Sincronizado en vivo";
+                } else {
+                    await guardarTodoEnNube(true);
+                }
+            }
+        } catch (e) {
+            indicador.textContent = "🟡 Modo sin conexión";
+        }
+    } else {
+        indicador.textContent = "🟡 Modo local";
+    }
+
+    actualizarContadorDias();
+    renderizarPaginaLibro();
+    mostrarNotas();
+    generarCalendarioAnual();
+}
+
+// ==========================================
+// 2. CONTADOR DE DÍAS JUNTOS (PERSISTENTE)
 // ==========================================
 function actualizarContadorDias() {
-    const fechaInicioStr = localStorage.getItem("fechaInicioPareja") || "2026-01-01";
-    const inicio = new Date(fechaInicioStr);
+    const inicio = new Date(estadoGlobal.fechaInicio + "T00:00:00");
     const hoy = new Date();
     const diferencia = Math.floor((hoy - inicio) / (1000 * 60 * 60 * 24));
     document.getElementById("dias-juntos").textContent = diferencia >= 0 ? diferencia : 0;
 }
 
-function configurarFechaInicio() {
-    const actual = localStorage.getItem("fechaInicioPareja") || "2026-01-01";
-    const nueva = prompt("Escribe la fecha en que empezaron (Formato: AAAA-MM-DD):", actual);
+async function configurarFechaInicio() {
+    const nueva = prompt("Escribe la fecha en que empezaron (Formato AAAA-MM-DD):", estadoGlobal.fechaInicio);
     if (nueva && /^\d{4}-\d{2}-\d{2}$/.test(nueva)) {
-        localStorage.setItem("fechaInicioPareja", nueva);
+        estadoGlobal.fechaInicio = nueva;
         actualizarContadorDias();
+        await guardarTodoEnNube(true);
+    } else if (nueva) {
+        alert("Formato incorrecto. Usa AÑO-MES-DÍA, por ejemplo: 2022-11-12");
     }
 }
 
 // ==========================================
-// 1. NAVEGACIÓN ENTRE SECCIONES
+// 3. NAVEGACIÓN ENTRE SECCIONES
 // ==========================================
 function abrirSeccion(idSeccion) {
     document.getElementById("menu-principal").style.display = "none";
     const vistas = ["vista-album", "vista-notas", "vista-calendario", "vista-dashboard"];
     vistas.forEach(id => document.getElementById(id).className = "vista-oculta");
     document.getElementById(idSeccion).className = "vista-activa";
-
     if (idSeccion === "vista-dashboard") actualizarDashboard();
 }
 
@@ -37,18 +126,8 @@ function volverMenu() {
 }
 
 // ==========================================
-// 2. ÁLBUM TIPO LIBRO Y SUBIDA DESDE CELULAR
+// 4. ÁLBUM TIPO LIBRO CON COMPRESIÓN DE FOTOS
 // ==========================================
-let paginasAlbum = [
-    {
-        imagen: "assets/fotos/foto1.png",
-        fecha: "El comienzo",
-        titulo: "El inicio del Album sin final.",
-        texto: "Aquí empieza nuestra historia. Toca '+ Subir Foto / Recuerdo' para agregar nuestras citas."
-    }
-];
-let paginaActual = 0;
-
 function toggleFormularioFoto() {
     const panel = document.getElementById("panel-subir-foto");
     panel.className = panel.className === "panel-subida-oculto" ? "panel-subida-activa" : "panel-subida-oculto";
@@ -63,6 +142,27 @@ function previsualizarFoto(event) {
     }
 }
 
+function comprimirImagen(archivo) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement("canvas");
+                const maxAncho = 800;
+                const escala = Math.min(1, maxAncho / img.width);
+                canvas.width = img.width * escala;
+                canvas.height = img.height * escala;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.75));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(archivo);
+    });
+}
+
 async function subirNuevoRecuerdo() {
     const archivoInput = document.getElementById("input-archivo-foto");
     const titulo = document.getElementById("input-titulo-foto").value.trim();
@@ -70,48 +170,17 @@ async function subirNuevoRecuerdo() {
     const texto = document.getElementById("input-texto-foto").value.trim();
 
     if (!archivoInput.files[0] || !titulo || !fecha || !texto) {
-        alert("Por favor selecciona una foto, ponle título, fecha y escribe la dedicatoria.");
+        alert("Completa la foto, título, fecha y dedicatoria.");
         return;
     }
 
-    const archivo = archivoInput.files[0];
-    const formData = new FormData();
-    formData.append("titulo", titulo);
-    formData.append("fecha", fecha);
-    formData.append("texto", texto);
-    formData.append("foto", archivo);
+    const imagenBase64 = await comprimirImagen(archivoInput.files[0]);
+    estadoGlobal.album.push({ imagen: imagenBase64, fecha, titulo, texto });
+    paginaActual = estadoGlobal.album.length - 1;
 
-    let subidoAlServidor = false;
-    try {
-        const res = await fetch(`${getApiUrl()}/api/album`, {
-            method: "POST",
-            body: formData
-        });
-        if (res.ok) {
-            const data = await res.json();
-            // Construir ruta completa hacia FastAPI
-            data.recuerdo.imagen = `${getApiUrl()}/${data.recuerdo.imagen}`;
-            paginasAlbum.push(data.recuerdo);
-            subidoAlServidor = true;
-        }
-    } catch (e) {}
+    renderizarPaginaLibro();
+    await guardarTodoEnNube(true);
 
-    // Si FastAPI no está conectado, guardar en el navegador usando FileReader
-    if (!subidoAlServidor) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            paginasAlbum.push({ imagen: e.target.result, fecha, titulo, texto });
-            localStorage.setItem("albumLocal", JSON.stringify(paginasAlbum));
-            paginaActual = paginasAlbum.length - 1;
-            renderizarPaginaLibro();
-        };
-        reader.readAsDataURL(archivo);
-    } else {
-        paginaActual = paginasAlbum.length - 1;
-        renderizarPaginaLibro();
-    }
-
-    // Limpiar formulario
     archivoInput.value = "";
     document.getElementById("preview-foto").className = "preview-oculta";
     document.getElementById("input-titulo-foto").value = "";
@@ -121,72 +190,36 @@ async function subirNuevoRecuerdo() {
 }
 
 function renderizarPaginaLibro() {
-    if (paginasAlbum.length === 0) return;
-    const p = paginasAlbum[paginaActual];
+    if (!estadoGlobal.album || estadoGlobal.album.length === 0) return;
+    const p = estadoGlobal.album[paginaActual];
     document.getElementById("libro-foto").src = p.imagen;
     document.getElementById("libro-fecha").textContent = p.fecha;
     document.getElementById("libro-titulo").textContent = p.titulo;
     document.getElementById("libro-texto").textContent = p.texto;
-    document.getElementById("indicador-pagina").textContent = `Página ${paginaActual + 1} de ${paginasAlbum.length}`;
+    document.getElementById("indicador-pagina").textContent = `Página ${paginaActual + 1} de ${estadoGlobal.album.length}`;
 }
 
 function cambiarPagina(direccion) {
     paginaActual += direccion;
-    if (paginaActual < 0) paginaActual = paginasAlbum.length - 1;
-    if (paginaActual >= paginasAlbum.length) paginaActual = 0;
+    if (paginaActual < 0) paginaActual = estadoGlobal.album.length - 1;
+    if (paginaActual >= estadoGlobal.album.length) paginaActual = 0;
     renderizarPaginaLibro();
 }
 
 async function eliminarPaginaActual() {
-    if (paginasAlbum.length <= 1) {
+    if (estadoGlobal.album.length <= 1) {
         alert("Debe quedar al menos una página en el álbum.");
         return;
     }
     if (!confirm("¿Seguro que deseas quitar esta página del libro?")) return;
-
-    try {
-        await fetch(`${getApiUrl()}/api/album/${paginaActual}`, { method: "DELETE" });
-    } catch (e) {}
-
-    paginasAlbum.splice(paginaActual, 1);
-    localStorage.setItem("albumLocal", JSON.stringify(paginasAlbum));
+    estadoGlobal.album.splice(paginaActual, 1);
     paginaActual = Math.max(0, paginaActual - 1);
     renderizarPaginaLibro();
+    await guardarTodoEnNube(true);
 }
 
 // ==========================================
-// 3. SINCRONIZACIÓN CON FASTAPI
-// ==========================================
-function getApiUrl() {
-    return document.getElementById("url-api").value.trim().replace(/\/$/, "");
-}
-
-async function sincronizarDesdeServidor() {
-    const localAlbum = JSON.parse(localStorage.getItem("albumLocal"));
-    if (localAlbum && localAlbum.length > 0) paginasAlbum = localAlbum;
-
-    try {
-        const res = await fetch(`${getApiUrl()}/api/datos`);
-        if (res.ok) {
-            const datos = await res.json();
-            if (datos.album && datos.album.length > 0) {
-                paginasAlbum = datos.album.map(item => ({
-                    ...item,
-                    imagen: item.imagen.startsWith("assets/fotos/recuerdo_") ? `${getApiUrl()}/${item.imagen}` : item.imagen
-                }));
-            }
-            localStorage.setItem("notasPareja", JSON.stringify(datos.notas));
-            localStorage.setItem("eventosCalendario", JSON.stringify(datos.eventos));
-        }
-    } catch (e) {}
-
-    renderizarPaginaLibro();
-    mostrarNotas();
-    generarCalendarioAnual();
-}
-
-// ==========================================
-// 4. NOTAS Y CARTAS
+// 5. NOTAS Y CARTAS
 // ==========================================
 async function guardarNota() {
     const categoria = document.getElementById("categoria-nota").value;
@@ -198,32 +231,25 @@ async function guardarNota() {
         return;
     }
 
-    let notas = JSON.parse(localStorage.getItem("notasPareja")) || [];
-    const fechaHoy = new Date().toLocaleDateString();
-    notas.unshift({ categoria, titulo, contenido, fecha: fechaHoy });
-    localStorage.setItem("notasPareja", JSON.stringify(notas));
-
-    try {
-        await fetch(`${getApiUrl()}/api/notas`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ categoria, titulo, contenido })
-        });
-    } catch (e) {}
+    estadoGlobal.notas.unshift({
+        categoria,
+        titulo,
+        contenido,
+        fecha: new Date().toLocaleDateString()
+    });
 
     document.getElementById("titulo-nota").value = "";
     document.getElementById("contenido-nota").value = "";
     mostrarNotas();
+    await guardarTodoEnNube(true);
 }
 
 function mostrarNotas() {
     const muro = document.getElementById("muro-notas");
     muro.innerHTML = "";
-    let notas = JSON.parse(localStorage.getItem("notasPareja")) || [];
-
-    if (notas.length === 0) {
-        notas = [{ categoria: "💌 Bienvenida", titulo: "Nuestro muro de notas", contenido: "Aquí podemos dejarnos cartas y recordatorios de nuestras salidas.", fecha: "Hoy" }];
-    }
+    const notas = estadoGlobal.notas.length > 0 ? estadoGlobal.notas : [
+        { categoria: "💌 Bienvenida", titulo: "Nuestro muro compartido", contenido: "Lo que escribas aquí se guardará y lo verán ambos.", fecha: "Hoy" }
+    ];
 
     notas.forEach((nota, index) => {
         const div = document.createElement("div");
@@ -240,19 +266,14 @@ function mostrarNotas() {
 }
 
 async function borrarNota(index) {
-    let notas = JSON.parse(localStorage.getItem("notasPareja")) || [];
-    notas.splice(index, 1);
-    localStorage.setItem("notasPareja", JSON.stringify(notas));
-
-    try {
-        await fetch(`${getApiUrl()}/api/notas/${index}`, { method: "DELETE" });
-    } catch (e) {}
-
+    if (estadoGlobal.notas.length === 0) return;
+    estadoGlobal.notas.splice(index, 1);
     mostrarNotas();
+    await guardarTodoEnNube(true);
 }
 
 // ==========================================
-// 5. CALENDARIO ANUAL Y RESUMEN DE CITAS
+// 6. CALENDARIO ANUAL
 // ==========================================
 const anio = new Date().getFullYear();
 let fechaSeleccionadaKey = "";
@@ -262,7 +283,7 @@ function generarCalendarioAnual() {
     document.getElementById("anio-actual").textContent = anio;
     const grid = document.getElementById("grid-anual");
     grid.innerHTML = "";
-    const eventos = JSON.parse(localStorage.getItem("eventosCalendario")) || {};
+    const eventos = estadoGlobal.eventos || {};
 
     for (let mes = 0; mes < 12; mes++) {
         const mesCard = document.createElement("div");
@@ -288,7 +309,6 @@ function generarCalendarioAnual() {
         grid.appendChild(mesCard);
     }
 
-    // Actualizar lista resumen debajo del calendario
     const listaResumen = document.getElementById("lista-citas-resumen");
     listaResumen.innerHTML = "";
     const claves = Object.keys(eventos).sort();
@@ -305,9 +325,8 @@ function generarCalendarioAnual() {
 
 function abrirModalDia(key, textoFecha) {
     fechaSeleccionadaKey = key;
-    const eventos = JSON.parse(localStorage.getItem("eventosCalendario")) || {};
     document.getElementById("modal-fecha-titulo").textContent = textoFecha;
-    document.getElementById("input-evento-dia").value = eventos[key] || "";
+    document.getElementById("input-evento-dia").value = estadoGlobal.eventos[key] || "";
     document.getElementById("modal-dia").className = "modal-activo";
 }
 
@@ -315,23 +334,12 @@ function cerrarModal() { document.getElementById("modal-dia").className = "modal
 
 async function guardarEventoDia() {
     const texto = document.getElementById("input-evento-dia").value.trim();
-    let eventos = JSON.parse(localStorage.getItem("eventosCalendario")) || {};
-
-    if (texto) eventos[fechaSeleccionadaKey] = texto;
-    else delete eventos[fechaSeleccionadaKey];
-
-    localStorage.setItem("eventosCalendario", JSON.stringify(eventos));
-
-    try {
-        await fetch(`${getApiUrl()}/api/eventos`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ fecha_key: fechaSeleccionadaKey, descripcion: texto })
-        });
-    } catch (e) {}
+    if (texto) estadoGlobal.eventos[fechaSeleccionadaKey] = texto;
+    else delete estadoGlobal.eventos[fechaSeleccionadaKey];
 
     cerrarModal();
     generarCalendarioAnual();
+    await guardarTodoEnNube(true);
 }
 
 async function borrarEventoDia() {
@@ -340,7 +348,7 @@ async function borrarEventoDia() {
 }
 
 // ==========================================
-// 6. DASHBOARD TELEMÁTICO
+// 7. DASHBOARD TELEMÁTICO
 // ==========================================
 function detectarDispositivo() {
     const ancho = window.innerWidth;
@@ -353,34 +361,33 @@ async function actualizarDashboard() {
     document.getElementById("dash-dispositivo").textContent = detectarDispositivo();
     const inicio = performance.now();
 
-    try {
-        const res = await fetch(`${getApiUrl()}/api/telemetria`);
-        const fin = performance.now();
-        const data = await res.json();
-
-        document.getElementById("dash-estado").textContent = "🟢 Conectado (FastAPI)";
-        document.getElementById("dash-ip").textContent = data.ip_actual;
-        document.getElementById("dash-latencia").textContent = `${Math.round(fin - inicio)} ms`;
-
-        const tbody = document.getElementById("tbody-conexiones");
-        tbody.innerHTML = "";
-        data.historial_conexiones.forEach(item => {
-            tbody.innerHTML += `<tr><td>${item.ip}</td><td>${item.dispositivo}</td><td>${item.hora}</td></tr>`;
-        });
-    } catch (error) {
-        document.getElementById("dash-estado").textContent = "🟡 Modo Estático (Sin API)";
-        document.getElementById("dash-latencia").textContent = "Local";
+    if (FIREBASE_URL.startsWith("http")) {
         try {
-            const ipRes = await fetch("https://api.ipify.org?format=json");
-            const ipData = await ipRes.json();
-            document.getElementById("dash-ip").textContent = ipData.ip;
+            const res = await fetch(`${FIREBASE_URL.replace(/\/$/, "")}/pareja.json`);
+            const fin = performance.now();
+            if (res.ok) {
+                document.getElementById("dash-estado").textContent = "🟢 Nube Compartida Activa";
+                document.getElementById("dash-latencia").textContent = `${Math.round(fin - inicio)} ms`;
+            }
         } catch (e) {
-            document.getElementById("dash-ip").textContent = "127.0.0.1 (Local)";
+            document.getElementById("dash-estado").textContent = "🟡 Sin conexión a nube";
         }
+    } else {
+        document.getElementById("dash-estado").textContent = "🟡 Falta URL Firebase";
+    }
+
+    try {
+        const ipRes = await fetch("https://api.ipify.org?format=json");
+        const ipData = await ipRes.json();
+        document.getElementById("dash-ip").textContent = ipData.ip;
+    } catch (e) {
+        document.getElementById("dash-ip").textContent = "Local";
     }
 }
 
+// Sincronizar automáticamente cada 15 segundos para ver cambios del otro en vivo
+setInterval(cargarTodoDesdeNube, 15000);
+
 window.onload = function() {
-    actualizarContadorDias();
-    sincronizarDesdeServidor();
+    cargarTodoDesdeNube();
 };

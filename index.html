@@ -10,10 +10,17 @@
 
     <header>
         <h1>Nuestro Rincón Especial</h1>
-        <p>Un espacio creado para guardar nuestra historia juntos</p>
+        <p>Un espacio sincronizado para guardar nuestra historia juntos</p>
+        
         <div class="contador-pareja">
             ❤️ Llevamos <strong id="dias-juntos">0</strong> días escribiendo esta historia
-            <button class="btn-config-fecha" onclick="configurarFechaInicio()" title="Cambiar fecha de inicio">⚙️</button>
+            <button class="btn-config-fecha" onclick="configurarFechaInicio()" title="Editar fecha de inicio">⚙️</button>
+        </div>
+
+        <!-- BARRA DE GUARDADO Y SINCRONIZACIÓN COMPARTIDA -->
+        <div class="barra-guardado-global">
+            <button class="btn-guardar-global" onclick="guardarTodoEnNube()">💾 Guardar Todos los Cambios</button>
+            <span id="estado-sincronizacion">⏳ Conectando...</span>
         </div>
     </header>
 
@@ -40,11 +47,11 @@
         <div class="tarjeta-menu" onclick="abrirSeccion('vista-dashboard')">
             <div class="icono">📡</div>
             <h2>Dashboard Red</h2>
-            <p>Estado de FastAPI, dirección IP y métricas de conexión.</p>
+            <p>Estado de conexión en tiempo real, IP y métricas de red.</p>
         </div>
     </main>
 
-    <!-- SECCIÓN 1: ÁLBUM TIPO LIBRO + SUBIDA DE FOTOS -->
+    <!-- SECCIÓN 1: ÁLBUM TIPO LIBRO -->
     <section id="vista-album" class="vista-oculta">
         <div class="barra-superior">
             <button class="btn-volver" onclick="volverMenu()">← Volver</button>
@@ -52,7 +59,6 @@
             <button class="btn-accion-principal" onclick="toggleFormularioFoto()">+ Subir Foto / Recuerdo</button>
         </div>
 
-        <!-- FORMULARIO TIPO AULA VIRTUAL PARA SUBIR FOTO DESDE CELULAR O PC -->
         <div id="panel-subir-foto" class="panel-subida-oculto">
             <h3>📸 Agregar Nueva Página al Libro</h3>
             <div class="grid-form-foto">
@@ -64,13 +70,10 @@
                 <div class="campos-texto-foto">
                     <label>2. Título del recuerdo:</label>
                     <input type="text" id="input-titulo-foto" placeholder="Ej. Cita en el zoológico">
-                    
                     <label>3. Fecha del momento:</label>
                     <input type="date" id="input-fecha-foto">
-                    
                     <label>4. Escribe la historia o dedicatoria:</label>
                     <textarea id="input-texto-foto" rows="3" placeholder="Ej. Hoy tuvimos una cita en el zoológico, qué gran día..."></textarea>
-                    
                     <div class="botones-subida">
                         <button onclick="subirNuevoRecuerdo()">Guardar en el Álbum</button>
                         <button class="btn-secundario" onclick="toggleFormularioFoto()">Cancelar</button>
@@ -79,7 +82,6 @@
             </div>
         </div>
 
-        <!-- LIBRO ABIERTO -->
         <div class="libro">
             <div class="pagina pagina-izquierda">
                 <div class="marco-polaroid">
@@ -124,16 +126,14 @@
         </div>
     </section>
 
-    <!-- SECCIÓN 3: CALENDARIO ANUAL + PRÓXIMAS CITAS -->
+    <!-- SECCIÓN 3: CALENDARIO ANUAL -->
     <section id="vista-calendario" class="vista-oculta">
         <div class="barra-superior">
             <button class="btn-volver" onclick="volverMenu()">← Volver</button>
             <h2>📅 Calendario (<span id="anio-actual">2026</span>)</h2>
         </div>
         <p class="instruccion-cal">Toca cualquier día para agendar o revisar si ya tenemos compromiso juntos.</p>
-        
         <div id="grid-anual" class="grid-anual"></div>
-
         <div class="resumen-citas">
             <h3>📌 Nuestras Fechas Reservadas</h3>
             <ul id="lista-citas-resumen"></ul>
@@ -147,15 +147,9 @@
             <h2>📡 Dashboard Telemático</h2>
         </div>
 
-        <div class="config-api">
-            <label for="url-api"><strong>Endpoint FastAPI:</strong></label>
-            <input type="text" id="url-api" value="http://127.0.0.1:8000" placeholder="http://192.168.1.X:8000">
-            <button onclick="actualizarDashboard()">Conectar / Refrescar</button>
-        </div>
-
         <div class="grid-metricas">
             <div class="metrica-card">
-                <span>Estado Servidor API</span>
+                <span>Sincronización Compartida</span>
                 <h3 id="dash-estado">Verificando...</h3>
             </div>
             <div class="metrica-card">
@@ -163,27 +157,13 @@
                 <h3 id="dash-ip">Detectando...</h3>
             </div>
             <div class="metrica-card">
-                <span>Latencia (Ping)</span>
+                <span>Latencia Nube (Ping)</span>
                 <h3 id="dash-latencia">-- ms</h3>
             </div>
             <div class="metrica-card">
                 <span>Dispositivo Actual</span>
                 <h3 id="dash-dispositivo">--</h3>
             </div>
-        </div>
-
-        <div class="tabla-conexiones">
-            <h3>Registro de Accesos en Red (FastAPI)</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Dirección IP</th>
-                        <th>Cliente / Navegador</th>
-                        <th>Fecha y Hora</th>
-                    </tr>
-                </thead>
-                <tbody id="tbody-conexiones"></tbody>
-            </table>
         </div>
     </section>
 
@@ -192,7 +172,7 @@
         <div class="modal-contenido">
             <h3 id="modal-fecha-titulo">Fecha</h3>
             <p>¿Qué plan o cita tenemos este día?</p>
-            <input type="text" id="input-evento-dia" placeholder="Ej. Salida con mi novia (No hacer otros planes)">
+            <input type="text" id="input-evento-dia" placeholder="Ej. Salida con mi novia">
             <div class="modal-botones">
                 <button onclick="guardarEventoDia()">Guardar</button>
                 <button class="btn-peligro" onclick="borrarEventoDia()">Quitar</button>
